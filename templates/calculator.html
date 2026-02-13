@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <title>Веб калькулятор</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="calculator-body">
+    <h5 class="form-label">Веб калькулятор розрахунку прибутку від сонячних електростанцій з встановленою системою
+        прогнозування сонячної потужності</h5>
+    <div id="main-content" class="main-content">
+        <form id="myForm" method="post" action="/submit">
+            <div class="form-group">
+                <label class="label-form-input">Середньодобова потужність, МВт</label>
+                <input type="number" name="Pc" class="form-control" style="font-size: 16px; text-align: center;" required>
+            </div>
+            <div class="form-group">
+                <label class="label-form-input">Середньоквадратичне відхилення, МВт</label>
+                <input type="number" step="any" name="sigma1" class="form-control" style="font-size: 16px; text-align: center;" required>
+            </div>
+            <div class="form-group">
+                <label class="label-form-input">Зменшене середньоквадратичне відхилення, МВт</label>
+                <input type="number" step="any" name="sigma2" class="form-control" style="font-size: 16px; text-align: center;" required>
+            </div>
+            <div class="form-group">
+                <label class="label-form-input">Вартість електроенергії, грн/кВт*год</label>
+                <input type="number" step="any" name="B" class="form-control" style="font-size: 16px; text-align: center;" required>
+            </div>
+            <div class="button-container">
+                <button class="btn btn-success form-button" type="submit">Calculate</button>
+            </div>
+        </form>
+    </div>
+    <div id="results" class="results-container">
+        <div id="result-3-1">
+            <h5 class="results-container-label">Розрахунок для завдання 1</h5>
+            <div class="results-label">
+                <h5 class="results-header-label">Прибуток електростанція до змін</h5>
+                <h5 id="res1" class="results-value"></h5>
+            </div>
+            <div class="results-label">
+                <h5 class="results-header-label">Прибуток електростанція після змін</h5>
+                <h5 id="res2" class="results-value"></h5>
+            </div>
+            <div class="results-label">
+                <h5 class="results-header-label">Середньоквадратичне відхилення</h5>
+                <h5 id="sigma1" class="results-value"></h5>
+            </div>
+            <div class="results-label">
+                <h5 class="results-header-label">Зменшене середньоквадратичне відхилення</h5>
+                <h5 id="sigma2" class="results-value"></h5>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.getElementById('myForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        const formData = new FormData(this);
+        fetch('/submit', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.json())
+            .then(result => {
+                if (result.errors) {
+                    console.error(result.errors);
+                    return;
+                }
+                document.getElementById("res1").innerHTML = result.res1 + " тис. грн";
+                document.getElementById("res2").innerHTML = result.res2 + " тис. грн";
+                document.getElementById("sigma1").innerHTML = result.sigma1 + " МВт";
+                document.getElementById("sigma2").innerHTML = result.sigma2 + " МВт";
+            })
+            .catch(error => console.error('Error:', error));
+    });
+</script>
+</body>
+</html>
